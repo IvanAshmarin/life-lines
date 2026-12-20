@@ -385,3 +385,61 @@ h2{font-size:32px;letter-spacing:-1.1px;line-height:1.15}
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  #motion,#streaks{display:none}
 }
+
+/* Monthly composition and navigation between a total and its components. */
+.chartHead{scroll-margin-top:24px}
+.chartModes,#viewSwitch,#cashModes,.mixTitle{display:flex;align-items:center}
+.chartModes{gap:10px 14px;flex-wrap:wrap;justify-content:space-between;margin-top:18px}
+#viewSwitch{border-radius:24px;background:#09090b94;padding:4px;gap:2px}
+.chartModes button{color:#aeafba;font-size:13px;font-weight:500;gap:6px;min-height:34px;padding:0 12px;border-radius:20px;white-space:nowrap}
+.chartModes button:hover{color:white;background:#ffffff0b}
+.chartModes button .icon{height:15px;width:15px}
+#viewSwitch [aria-pressed=true]{color:white;background:#37373e;box-shadow:0 2px 6px #0004}
+#cashModes{gap:3px}
+#cashModes button{font-size:12px;padding:0 10px}
+#cashModes [aria-pressed=true]{color:#a7cdff;background:#72a7ff1a}
+#totalLink{color:var(--blue);padding:0}
+#metricNote,#breakdown p{font-size:13px;line-height:1.55;color:#ababb6;margin-top:12px}
+#metricNote:not([hidden])+.legend,.chartModes:not([hidden])~.legend{margin-top:16px}
+.legend .mixKey:before,.partLabel:before{content:'';flex:none;width:9px;height:9px;background:var(--dot);border:none;border-radius:3px}
+#breakdown{margin:25px 0 20px;font-variant-numeric:tabular-nums}
+.mixTitle{justify-content:space-between;gap:15px}
+.mixTitle h3{font-size:20px;font-weight:570;letter-spacing:-.5px}
+.mixTitle>span{white-space:nowrap;color:var(--muted);font-size:13px}
+.mixBar{display:flex;overflow:hidden;height:9px;border-radius:8px;margin-top:16px}
+.mixBar span{transition:width .12s}
+.part{white-space:normal;display:grid;grid-template-columns:minmax(0,1.55fr) .46fr minmax(0,1fr) minmax(0,1fr) 14px;align-items:center;gap:10px;width:100%;font-size:13px;line-height:1.35;min-height:44px;padding:10px 0;text-align:right;color:var(--ink);border-bottom:1px solid var(--line)}
+.noCountry .part{grid-template-columns:minmax(0,1.55fr) .46fr minmax(0,1fr) 14px}
+.part>*:first-child{text-align:left}
+.part b{font-weight:550}
+.part .icon{color:var(--blue);width:14px;height:14px}
+.partPercent,.part.cap{color:#aaaab6;font-size:12px}
+.part.cap{padding-top:16px;min-height:38px}
+.partLabel{display:flex;align-items:center;gap:9px}
+.partCountry{color:#ffbc83}
+.part:hover .partLabel,.part:focus-visible .partLabel{color:var(--blue)}
+.part:hover .icon{transform:translateX(2px)}
+@media(max-width:1100px){
+ .part{font-size:12px;gap:6px}
+ .partPercent,.part.cap{font-size:11px}
+}
+@media(max-width:620px){
+ .chartModes{margin-top:12px}
+ #viewSwitch,#cashModes{width:100%;justify-content:space-between}
+ #viewSwitch button,#cashModes button{flex:1;padding:0 4px;justify-content:center;min-height:36px}
+ #cashModes button:first-child{flex:1.45}
+ .graphCard .picker{font-size:clamp(19px,5.25vw,23px);max-width:100%}
+ .mixTitle h3{font-size:17px}
+ .mixTitle>span{font-size:11px}
+ #breakdown{margin-top:21px}
+ .part{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr) minmax(0,1fr) 10px;gap:4px;font-size:12px}
+ .partPercent{display:none}
+ .noCountry .part{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 12px}
+ .partLabel{gap:6px}
+ .partLabel:before{height:7px;width:7px}
+ .part b,.partCountry{overflow-wrap:anywhere;letter-spacing:-.3px}
+ #metricNote,#breakdown p{font-size:12px}
+ .partLabel{overflow-wrap:anywhere}
+ .tip{line-height:1.25}
+}
+@media(prefers-reduced-motion:reduce){.mixBar span{transition:none}}

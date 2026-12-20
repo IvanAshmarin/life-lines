@@ -9,7 +9,50 @@ const years=n=>n+' '+(n%10===1&&n%100!==11?'год':n%10>=2&&n%10<=4&&!(n%100>=1
 const regions=Object.fromEntries(MODEL.regions.map(r=>[r.id,r.name]));
 const area=MODEL.regions.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
 const tabs=[['UserRound','О себе'],['UsersRound','Семья'],['House','Жильё'],['Wallet','Финансы'],['SlidersHorizontal','Сценарий']];
-const metrics={cash:'Накопления',wealth:'Чистый капитал',income:'Доход семьи',pay:'Личный доход',expense:'Расходы семьи',debt:'Долги',mort:'Ипотека',home:'Недвижимость',securities:'Ценные бумаги'};
+// The same household can be analysed by product, earmarked goal or liquidity.
+// Each partition separately reconciles to cash. Never combine partitions.
+const metricGroups=[
+ ['Главные показатели',{cash:'Накопления',wealth:'Чистый капитал',income:'Доход семьи',pay:'Личный доход',expense:'Расходы семьи',debt:'Долги',payments:'Платежи по долгам',home:'Недвижимость',securities:'Ценные бумаги'}],
+ ['Накопления · где хранятся',{rubCash:'Наличные в рублях',rubAccount:'Текущие счета в рублях',savingsAccount:'Накопительные счета',fixed:'Срочные вклады',fxCash:'Наличная валюта',fxBank:'Валюта в банке'}],
+ ['Накопления · цели',{reserve:'Финансовая подушка',depositGoal:'Первоначальный взнос',goods:'Крупные покупки',old:'На пенсию',free:'Без конкретной цели'}],
+ ['Накопления · горизонт',{operating:'На текущие нужды',bufferCash:'На ближайшие месяцы',longCash:'На долгий срок'}],
+ ['Долги · остатки',{mort:'Ипотека',other:'Потребительские кредиты',studyLoan:'Кредиты на учёбу',studyArrears:'Долги за обучение',arrears:'Прочая просрочка'}],
+ ['Платежи за месяц',{mortPaid:'Платёж по ипотеке',otherPaid:'Платёж по потребкредиту',studyPaid:'Погашение долга за учёбу',arrearsPaid:'Погашение просрочки',prepaid:'Досрочное погашение'}],
+ ['Расходы за месяц',{current:'Повседневные расходы',housingExpense:'Жильё и ЖКУ',educationExpense:'Расходы на учёбу',lump:'Покупки за свои деньги',creditBuys:'Покупки в кредит'}],
+ ['Имущество и вложения',{mainHome:'Основное жильё',extraHome:'Другая недвижимость',claims:'Долги перед семьёй',investment:'Покупка ценных бумаг',disinvestment:'Продажа ценных бумаг'}]
+];
+const metrics=Object.assign({},...metricGroups.map(g=>g[1]));
+const flows=new Set(['income','pay','expense','payments','investment','disinvestment',...Object.keys(metricGroups[5][1]),...Object.keys(metricGroups[6][1])]);
+const groupsForChart={
+ accounts:['Где хранятся деньги',Object.keys(metricGroups[1][1]),'Рублёвые и валютные остатки разделены. Валюта показана в рублёвом эквиваленте.'],
+ goals:['На что отложены деньги',Object.keys(metricGroups[2][1]),'Показано, сколько уже отложено на каждую цель. Это те же накопления, что на счетах и в наличных.'],
+ liquidity:['Когда понадобятся деньги',Object.keys(metricGroups[3][1]),'Модель выделяет средства на текущие нужды и запас на ближайшие месяцы. Остаток относится к долгосрочным накоплениям.'],
+ debt:['Из чего складывается долг',Object.keys(metricGroups[4][1]),'Остатки на конец месяца. Задолженность за обучение показана отдельно от образовательных кредитов.'],
+ payments:['Платежи за месяц',Object.keys(metricGroups[5][1]),'Фактические выплаты, включая проценты. Досрочные взносы показаны отдельно от регулярных платежей.'],
+ expense:['На что уходят деньги',Object.keys(metricGroups[6][1]),'Покупка в кредит показана в месяц покупки. Расходы на учёбу включают погашение учебного долга. Не прибавляйте к расходам все платежи по долгам.'],
+ home:['Состав недвижимости',['mainHome','extraHome'],'Стоимость жилья до вычета ипотеки. Остаток ипотеки есть в разделе «Долги».'],
+ wealth:['Из чего складывается капитал',['cash','securities','home','claims','debt'],'Долги семьи вычитаются из стоимости её активов. На графике состава они показаны ниже нуля.']
+};
+const notes={
+ rubAccount:'Остатки на текущих счетах за вычетом валютной части.',fxBank:'Деньги на валютных счетах в рублёвом эквиваленте.',fxCash:'Иностранная валюта на руках в рублёвом эквиваленте.',
+ other:'Остаток потребительских кредитов. Модель учитывает их одной суммой.',
+ studyArrears:'Неоплаченная часть стоимости обучения, которую не покрыл кредит.',studyLoan:'Остаток образовательных кредитов членов семьи, включая начисленные проценты.',
+ arrears:'Просроченные платежи по жилью и кредитам, кроме учебных долгов.',
+ goods:'Сколько отложено на крупные покупки сейчас.',depositGoal:'Сумма, отложенная на первый взнос за жильё.',
+ prepaid:'Деньги, внесённые сверх графика по ипотеке или потребительскому кредиту.',
+ lump:'Крупные покупки за собственные средства семьи.',creditBuys:'Стоимость покупок, профинансированных новым потребительским кредитом.',
+ educationExpense:'Оплата учёбы из бюджета семьи и погашение долга за обучение.',housingExpense:'Аренда, коммунальные платежи и содержание жилья без выплат по ипотеке.',
+ claims:'Суммы, которые должны вернуть семье.',securities:'Рыночная стоимость портфеля. Покупки и продажи доступны отдельно в списке показателей.'
+};
+const colors=['#729bff','#54d3ce','#bea0ff','#f4c578','#f58ea3','#70c1f3'];
+let stacked=false,cashBasis='accounts';
+const rootKey=key=>['accounts','goals','liquidity'].includes(key)?'cash':key;
+const groupKey=()=>metric==='cash'?cashBasis:metric;
+const groupNow=()=>groupsForChart[groupKey()];
+const parentKey=k=>Object.keys(groupsForChart).find(id=>groupsForChart[id][1].includes(k));
+const signFor=k=>metric==='wealth'&&k==='debt'?-1:1;
+const swatch=k=>signFor(k)<0?'#f58ea3':colors[groupNow()[1].indexOf(k)];
+
 const defaults={age:30,sex:'M',income:120000,status:'work',region:'R20',rural:'0',education:'bachelor',study:'0',partner:'0',partnerAge:31,partnerIncome:95000,childCount:0,
  housing:'rent',rent:40000,home:8000000,mort:0,rate:10.5,term:180,cash:650000,fxBank:0,fxCash:0,securities:0,other:0,otherTerm:24,
  goals:'0',goalHome:'auto',goalOld:'auto',goalGoods:'auto',homeMonths:60,reserveMonths:3,fixedShare:50,macro:'future',growth:1.2,inflation:5,deposit:7.5,mortgage:11.5,seed:17901,years:10,draws:200};
@@ -173,7 +216,7 @@ function compute(cfg){
    const country=MODEL.russia[cfg.replay?'history':'base'];
    res={...data,cfg,country,ru:country.series,stats:{}};
    res.collection=Story.catalog(res.paths);
-   idx=cfg.selected??res.collection.lead;metric='cash';month=cfg.months;showAll=zoom=false;showRussia=true;
+   idx=cfg.selected??res.collection.lead;metric='cash';month=cfg.months;showAll=zoom=stacked=false;cashBasis='accounts';showRussia=true;
    $('start').hidden=true;$('example').hidden=true;
    const jump=cfg.focusGrand&&res.collection.rows.find(r=>r.i===idx)?.steps.find(s=>s.kind==='grand');
    Story.open(jump?.t,jump?.kind);
@@ -218,11 +261,11 @@ function compact(v){
  const n=Math.abs(v),d=n>=1e9?1e9:n>=1e6?1e6:n>=1e3?1e3:1;
  return fmt(v/d,2)+({1:'',1000:' тыс.',1000000:' млн',1000000000:' млрд'})[d];
 }
-const isFlow=()=>['pay','income','expense'].includes(metric);
+const isFlow=()=>flows.has(metric);
 const valueAt=(p,t)=>t>p.last?null:p.metrics[metric][t];
 function display(){
  Story.refreshCollection();
- $('metric').innerHTML=opts(Object.entries(metrics),metric);
+ $('metric').innerHTML=metricGroups.map(([name,group])=>`<optgroup label="${name}">${opts(Object.entries(group),metric)}</optgroup>`).join('');
  const {cfg}=res;
  $('resultTitle').textContent=cfg.student?'Пример · От учёбы к работе':cfg.example?'Пример расчёта':'Ваши траектории';
  $('edit').lastChild.textContent=cfg.example?'Вернуться к профилю':'Изменить профиль';
@@ -242,7 +285,84 @@ function choose(i,t=res.cfg.months){
 }
 $('prev').onclick=()=>choose(idx-1);
 $('next').onclick=()=>choose(idx+1);
-$('metric').onchange=e=>{metric=e.target.value;renderChart();timeline()};
+function setMetric(key,mode=false){
+ metric=key;
+ const group=parentKey(key);
+ if(group&&rootKey(group)==='cash')cashBasis=group;
+ stacked=!!(mode&&groupNow());
+ $('metric').value=key;
+ renderChart();timeline();
+}
+function selectGroup(id){
+ if(rootKey(id)==='cash')cashBasis=id;
+ setMetric(rootKey(id),true);
+}
+$('metric').onchange=e=>setMetric(e.target.value,stacked);
+$('linesMode').onclick=()=>{stacked=false;renderChart()};
+$('stackMode').onclick=()=>{stacked=true;renderChart()};
+$('cashModes').onclick=e=>{
+ const b=e.target.closest('button[data-basis]');
+ if(b)selectGroup(b.dataset.basis);
+};
+$('totalLink').onclick=()=>selectGroup(parentKey(metric));
+$('breakdown').onclick=e=>{
+ const b=e.target.closest('button[data-detail]');
+ if(!b)return;
+ setMetric(b.dataset.detail);
+ document.querySelector('.chartHead').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+};
+function chartControls(){
+ const group=groupNow(),parent=parentKey(metric);
+ $('chartModes').hidden=!group&&!parent;
+ $('viewSwitch').hidden=!group;
+ $('linesMode').setAttribute('aria-pressed',!stacked);
+ $('stackMode').setAttribute('aria-pressed',stacked);
+ $('cashModes').hidden=metric!=='cash';
+ for(const b of $('cashModes').children)b.setAttribute('aria-pressed',b.dataset.basis===cashBasis);
+ $('totalLink').hidden=!!group||!parent;
+ if(!group&&parent)$('totalLink').innerHTML=icon('ArrowLeft')+groupsForChart[parent][0];
+ $('metricNote').hidden=!!group||!notes[metric];
+ $('metricNote').textContent=notes[metric]||'';
+ chart.setAttribute('aria-label',metrics[metric]+(stacked?' · состав по месяцам · траектория '+pathName(idx):' · все траектории. Для выбора по номеру используйте список траекторий.'));
+}
+function breakdown(p,t){
+ const box=$('breakdown'),group=groupNow();
+ box.hidden=!group||t>p.last;
+ if(box.hidden)return;
+ const [title,keys,help]=group;
+ const total=p.metrics[metric][t],share=k=>total>0&&metric!=='wealth'?p.metrics[k][t]/total:0;
+ const signed=(v,k)=>signFor(k)*v;
+ const money=(v,k)=>rub(Math.round(signed(v,k))||0);
+ const parts=keys.map(k=>{
+   const ratio=share(k),pct=ratio>0&&ratio<.001?'<0,1':fmt(ratio*100,1);
+   return `<button class="part" data-detail="${k}" style="--dot:${swatch(k)}" title="Открыть график «${metrics[k]}»">
+     <span class="partLabel">${metrics[k]}</span><span class="partPercent">${ratio>0?pct+'%':''}</span>
+     <b>${money(p.metrics[k][t],k)}</b>${showRussia?`<span class="partCountry">${money(res.ru[k][t],k)}</span>`:''}${icon('ChevronRight')}
+   </button>`;
+ }).join('');
+ const bar=metric!=='wealth'&&total>.001?`<div class="mixBar" aria-hidden="true">${keys.map(k=>`<span style="width:${share(k)*100}%;background:${swatch(k)}"></span>`).join('')}</div>`:'';
+ box.classList.toggle('noCountry',!showRussia);
+ box.innerHTML=`<div class="mixTitle"><h3>${title}</h3><span>${date(t,true)}</span></div>${bar}
+ <div class="part cap"><span>Показатель</span><span class="partPercent">${metric==='wealth'?'':'Доля'}</span><span>№ ${String(idx+1).padStart(3,'0')}</span>${showRussia?'<span class="partCountry">Россия</span>':''}<span></span></div>
+ ${parts}<p>${help} Нажмите на строку, чтобы открыть отдельный график.</p>`;
+}
+function drawComposition(g,x,y,p){
+ const group=groupNow(),length=p.last+1;
+ const top=new Float64Array(length);
+ for(const k of group[1]){
+  const values=p.metrics[k],negative=signFor(k)<0,base=negative?new Float64Array(length):top;
+  if(!values.some(v=>v>.0001))continue;
+  const color=swatch(k),at=j=>base[j]+signFor(k)*values[j];
+  g.beginPath();
+  for(let j=0;j<length;j++)g.lineTo(x(j),y(at(j)));
+  for(let j=length-1;j>=0;j--)g.lineTo(x(j),y(base[j]));
+  g.closePath();g.fillStyle=color+'ac';g.fill();
+  g.beginPath();for(let j=0;j<length;j++)g.lineTo(x(j),y(at(j)));
+  g.strokeStyle=color;g.lineWidth=1.2;g.stroke();
+  if(!negative)for(let j=0;j<length;j++)top[j]+=values[j];
+ }
+}
+
 $('russia').onclick=()=>{showRussia=!showRussia;renderChart()};
 function stats(){
  if(!res.stats[metric]){
@@ -256,12 +376,21 @@ function stats(){
  return res.stats[metric];
 }
 function renderChart(){
+ chartControls();
  $('metricText').textContent=metrics[metric];$('tip').hidden=true;
  $('russia').setAttribute('aria-pressed',showRussia);
  $('russia').innerHTML=icon(showRussia?'Check':'Plus')+'Среднее по России';
+ if(stacked){
+   $('legend').innerHTML=groupNow()[1].map(k=>`<span class="mixKey" style="--dot:${swatch(k)}">${metrics[k]}</span>`).join('')+
+    `<span class="focusLine">${metrics[metric]} · ${pathName(idx)}</span>${showRussia?'<span class="avgLine">Россия · всего</span>':''}`;
+   $('chartHelp').textContent=selected().metrics[metric].every(v=>Math.abs(v)<.001)&&metric!=='wealth'?
+    'В этой траектории показатель равен нулю за весь период. Выберите другую историю.':
+    'Перемещайте ползунок или нажмите на график, чтобы увидеть суммы за месяц.';
+ }else{
  $('legend').innerHTML=`<span class="focusLine">Траектория ${pathName(idx)}</span><span class="medianLine">Ваша медиана</span>${showRussia?'<span class="avgLine">Россия</span>':''}<span class="allLines">${zoom?'Траектории':'Все траектории'}</span><button id="scale" aria-pressed="${zoom}" title="Изменить масштаб графика">${icon(zoom?'Minus':'Plus')}${zoom?'Весь диапазон':'Приблизить'}</button>`;
  $('scale').onclick=()=>{zoom=!zoom;renderChart()};
  $('chartHelp').textContent=zoom?'Масштаб по центральным 80% значений и выбранным линиям. Края могут быть обрезаны.':'Выберите линию или найдите её по номеру, чтобы посмотреть другую историю.';
+ }
  $('unit').textContent=(isFlow()?'₽ в месяц':'₽')+' в ценах 2025 года';
  draw();readout();
 }
@@ -280,9 +409,10 @@ function readout(){
  const item=(label,val,cls='')=>`<div class="read ${cls}"><span>${label}</span><b>${val}</b></div>`;
  $('reading').innerHTML=`<div class="readTop"><strong>${t?'Через '+date(t,true):'На старте'}${state?' · '+years(state.age):''}</strong><span>${q.n} из ${res.cfg.draws} траекторий</span></div>
  <div class="values">${item('Траектория '+pathName(idx),state?rub(v):'Завершена','sel')}${item('Ваша медиана',rub(q.mid))}${showRussia?item('Среднее по России',rub(res.ru[metric][t]),'compare'):item('Средние 80% исходов',q.n?compact(q.lo)+' – '+compact(q.hi)+' ₽':'—')}</div>
- ${showRussia?`<div class="benchmark">${state?(t===0&&metric==='expense'?'Расходы учитываются с первого месяца.':rel):''}<small>${popLabel} · ${unit}</small></div>`:''}
+ ${showRussia?`<div class="benchmark">${state?(t===0&&isFlow()&&!['income','pay'].includes(metric)?'Операции учитываются с первого месяца.':rel):''}<small>${popLabel} · ${unit}</small></div>`:''}
  <div class="monthline">${state?`<span>${icon('MapPin')}${regions[state.region]}</span><span>${icon('UsersRound')}В семье ${state.n} чел.</span><span>${icon('Wallet')}Доход ${rub(p.metrics.income[t])}</span><span>${icon('Landmark')}Долг ${rub(p.metrics.debt[t])}</span>`:'В этом месяце у выбранной траектории уже нет наблюдений.'}</div>
- ${keyInfo?`<div class="monthEvents"><b>${keyInfo}</b>${t&&state?`<p>${metrics[metric]} за месяц · ${delta}</p>`:''}</div>`:''}`;
+ ${keyInfo?`<div class="monthEvents"><b>${keyInfo}</b>${t&&state?`<p>${metrics[metric]} · изменение за месяц ${delta}</p>`:''}</div>`:''}`;
+ breakdown(p,t);
  for(const el of $('timeline').querySelectorAll('[data-t]'))el.classList.toggle('current',+el.dataset.t===t);
 }
 const chart=$('chart'),ctx=chart.getContext('2d');
@@ -296,7 +426,8 @@ function draw(){
  chart.width=layer.width=Math.round(W*scale);chart.height=layer.height=Math.round(H*scale);
  const g=layer.getContext('2d');g.scale(scale,scale);
  const length=res.cfg.months,qs=stats();
- const bounds=qs.flatMap((q,t)=>q.n?(zoom?[q.lo,q.hi,valueAt(selected(),t)??q.mid]:[q.min,q.max]):[]);
+ const m=selected().metrics;
+ const bounds=stacked?Array.from({length:selected().last+1},(_,t)=>metric==='wealth'?[m.wealth[t]+m.debt[t],-m.debt[t]]:[m[metric][t]]).flat():qs.flatMap((q,t)=>q.n?(zoom?[q.lo,q.hi,valueAt(selected(),t)??q.mid]:[q.min,q.max]):[]);
  if(showRussia)bounds.push(...res.ru[metric].slice(0,length+1));
  const high=Math.max(0,...bounds),low=Math.min(0,...bounds),raw=(high-low||100)/4.7;
  const pow=10**Math.floor(Math.log10(raw)),delta=pow*[1,1.5,2,2.5,3,4,5,6,8,10].find(d=>d*pow>=raw);
@@ -322,14 +453,15 @@ function draw(){
   g.stroke();
  };
  g.save();g.beginPath();g.rect(left,top-1,right-left,bottom-top+2);g.clip();
- for(const v of res.paths)line(v.metrics[metric],v.last,`rgba(72,119,255,${Math.max(.075,Math.min(.27,1.85/Math.sqrt(res.paths.length)))})`,1.15);
+ if(stacked)drawComposition(g,x,y,selected());
+ else for(const v of res.paths)line(v.metrics[metric],v.last,`rgba(72,119,255,${Math.max(.075,Math.min(.27,1.85/Math.sqrt(res.paths.length)))})`,1.15);
  g.restore();
- line(qs.map(q=>q.mid),length,'#79dcff',2,[5,4]);
+ if(!stacked)line(qs.map(q=>q.mid),length,'#79dcff',2,[5,4]);
  if(showRussia)line(res.ru[metric],length,'#ffb36b',2.6);
  const p=selected();line(p.metrics[metric],p.last,'#030913b5',4.8);
  line(p.metrics[metric],p.last,'#f4f9ff',2.6);
  plot.markers=[];
- for(const e of res.keyEvents){
+ if(!stacked)for(const e of res.keyEvents){
    if(e.t>p.last)continue;
    const last=plot.markers.at(-1),cx=x(e.t),cy=y(valueAt(p,e.t));
    if(last?.t===e.t){last.label+=' · '+e.label;continue}
@@ -361,6 +493,7 @@ function nearest(e){
  const px=e.clientX-rect.left,py=e.clientY-rect.top;
  if(px<left-3||px>right+5||py<top-5||py>bottom+5)return;
  const t=Math.max(0,Math.min(length,Math.round((px-left)/(right-left)*length)));
+ if(stacked)return {id:idx,t,px,py,national:true};
  const marker=plot.markers.find(m=>Math.hypot(m.cx-px,m.cy-py)<(e.pointerType==='touch'?11:7));
  if(marker)return {id:idx,t:marker.t,label:marker.label,px,py};
  // The national line is a benchmark, never a selectable personal history.
@@ -379,6 +512,9 @@ chart.onpointermove=e=>{
  const {id,t,px,py}=hit,tip=$('tip');overlay(hit);tip.hidden=false;
  const compare=showRussia?`<b class="country">Россия · ${rub(res.ru[metric][t])}</b>`:'';
  tip.innerHTML=`<span>${pathName(id)} · ${date(t)}</span><strong>${rub(valueAt(res.paths[id],t))}</strong>${compare}${hit.label||''}`;
+ if(stacked&&t<=selected().last){
+   tip.innerHTML+=groupNow()[1].filter(k=>selected().metrics[k][t]>.001).map(k=>`<span style="color:${swatch(k)}">${metrics[k]} · ${rub(signFor(k)*selected().metrics[k][t])}</span>`).join('');
+ }
  tip.style.left=Math.max(2,Math.min(px+12,plot.W-tip.offsetWidth-2))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-8)+'px';
 };
 chart.onpointerleave=()=>{$('tip').hidden=true;overlay()};
@@ -490,7 +626,7 @@ const descriptions={
  how:['Как это работает',`<h3>1. Заполните профиль</h3><p>Замените пример своими данными. На вкладках «Семья», «Жильё» и «Финансы» проверьте общие расходы и остатки. Все поля уже заполнены примерными значениями, их можно менять.</p>
  <h3>2. Запустите модель</h3><p>Выберите горизонт и число траекторий. Каждый месяц модель разыгрывает возможные события и заново рассчитывает бюджет. Данные не покидают браузер и исчезают при перезагрузке.</p>
  <h3>3. Посмотрите историю</h3><p>Первой открывается история с разными событиями в вашей карьере, образовании и здоровье. Она выбрана для иллюстрации и не отражает частоту исходов. Меню «По темам» позволяет перейти к конкретному событию в любой траектории. В разделе «Семья» можно посмотреть расширенную историю близких. Нажмите на номер главы, чтобы перейти к любому эпизоду. Откройте дерево или карту, чтобы рассмотреть детали. Пробел ставит просмотр на паузу, стрелки переключают главы.</p>
- <h3>4. Выберите другую линию</h3><p>Нажмите на линию на графике или выберите её номер в списке. Нажмите «Смотреть историю» для повторного просмотра с начала. Щёлкните по событию, чтобы перейти к этому месяцу. Ползунок меняет месяц, а меню над графиком — показатель.</p>
+ <h3>4. Выберите другую линию</h3><p>Нажмите на линию на графике или выберите её номер в списке. Нажмите «Смотреть историю» для повторного просмотра с начала. Щёлкните по событию, чтобы перейти к этому месяцу. Ползунок меняет месяц, а меню над графиком — показатель. В режиме «Состав» выберите разрез накоплений или переключитесь на долги, платежи, расходы, недвижимость или капитал. Нажмите на строку под графиком, чтобы сравнить этот показатель во всех траекториях.</p>
  <h3>5. Сравните результаты</h3><p>Оранжевая линия показывает среднее по населению России в модели. Для каждого месяца мы берём все живущие в стране домохозяйства или всех жителей, в зависимости от показателя. Голубой пунктир показывает медиану ваших сценариев. Кнопка CSV сохраняет выбранную историю с показателями по месяцам.</p>`],
  about:['О модели',`<h3>Индивидуальный симулятор 17K</h3><p>Это агентная модель жизненного цикла из проекта ABM Russia. Она использует данные РМЭЗ–ВШЭ (RLMS-HSE), обследования финансов домохозяйств Банка России и региональные показатели Росстата.</p>
  <h3>Как учитывается образование</h3><p>Укажите самую высокую завершённую ступень. Текущая учёба учитывается отдельно. В личной траектории после бакалавриата возможна магистратура, после специалитета или магистратуры — аспирантура либо ординатура. Это допущение симулятора. Второе образование той же или более низкой ступени исключено. Профессиональные курсы остаются доступными.</p>
@@ -508,7 +644,7 @@ document.addEventListener('click',e=>{
   <h3>${t?'Через '+date(t,true):'На старте'}</h3>
   <p>В этом месяце в модели ${fmt(ru.alive[t])} жителей и ${fmt(ru.households[t])} домохозяйств. Средний личный доход по всем жителям, включая детей и людей без дохода, составляет ${rub(ru.pay[t])} в месяц. Только среди взрослых он равен ${rub(ru.adultPay[t])}.</p>
   <p>Каждое домохозяйство имеет одинаковый вес при расчёте семейных показателей. Например, сумму всех ипотечных долгов делим на число всех домохозяйств, включая семьи без ипотеки.</p>
-  <h3>Как читать график</h3><p>Оранжевая линия соединяет средние по стране за каждый месяц. Ваши возраст, пол, регион и номер серии на неё не влияют. Голубой пунктир показывает медиану ваших личных сценариев.</p>
+  <h3>Как читать график</h3><p>Оранжевая линия соединяет средние по стране за каждый месяц. Ваши возраст, пол, регион и номер серии на неё не влияют. В режиме «Траектории» голубой пунктир показывает медиану ваших личных сценариев. В режиме «Состав» цветные области относятся к выбранной траектории, а оранжевая линия отражает среднее по стране для суммы целиком.</p>
   <p>${cfg.custom?'Для ваших условий сравнение идёт с базовым сценарием России. Пользовательские ставки и темпы роста действуют только на ваши траектории.':cfg.replay?'Для всей страны и вашего профиля используются внешние условия 17K, после третьего года — базовые допущения.':'У страны и личных траекторий одинаковые базовые внешние условия.'} Значения рассчитаны на синтетической популяции. Точность долгосрочного прогноза по стране не проверялась.</p>`);
  }else modal(...descriptions[id]);
 });

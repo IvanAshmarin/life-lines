@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#09090b">
 <meta name="description" content="Модель создаёт цифровые профили россиян на основе реальных данных РМЭЗ–ВШЭ и Банка России. Задайте свой профиль и посмотрите, как может сложиться ваша жизнь.">
 <title>Линии жизни — симулятор будущего</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=finance1">
 <link rel="stylesheet" href="story.css">
 <link rel="preload" as="image" href="assets/stories.png">
 </head>
@@ -91,11 +91,25 @@
 <div class="chartHead"><label class="picker"><span id="metricText"></span><i data-i="ChevronDown"></i><select id="metric" aria-label="Показатель графика"></select></label>
 <div class="countryBox"><button id="russia" class="pill" aria-pressed="true"></button><button class="iconBtn" aria-label="Как рассчитано среднее по России" data-info="russia"><i data-i="CircleHelp"></i></button></div></div>
 <div class="phoneChoice"><button class="pill" id="pickMobile"></button><button id="watchMobile"><i data-i="Play"></i>История</button></div>
+<div class="chartModes" id="chartModes">
+<div id="viewSwitch" role="group" aria-label="Вид графика">
+<button id="linesMode" aria-pressed="true"><i data-i="Route"></i>Траектории</button>
+<button id="stackMode" aria-pressed="false"><i data-i="Layers3"></i>Состав</button>
+</div>
+<button id="totalLink" class="light" hidden></button>
+<div id="cashModes" role="group" aria-label="Разбивка накоплений">
+<button data-basis="accounts">Где хранятся</button>
+<button data-basis="goals">Цели</button>
+<button data-basis="liquidity">Горизонт</button>
+</div>
+</div>
+<div id="metricNote" hidden></div>
 <div class="legend" id="legend"></div>
 <div class="plot"><canvas id="chart" role="img" aria-label="Все траектории. Для выбора по номеру используйте список траекторий."></canvas><div class="tip" id="tip" hidden></div></div>
 <div class="scrub"><input id="month" type="range" min="0" value="0" aria-label="Месяц траектории"></div>
 <p class="chartHelp" id="chartHelp"></p>
 <div id="reading" aria-live="polite"></div>
+<div id="breakdown" hidden></div>
 <div class="inspect"><button id="bioHere"><i data-i="UserRound"></i>Профиль</button><button id="familyHere"><i data-i="UsersRound"></i>Семья</button><button id="mapHere"><i data-i="MapPin"></i>Карта</button></div>
 <div class="graphFoot"><span id="unit"></span><button id="export" class="light"><i data-i="Download"></i>Скачать CSV</button></div>
 </section>
@@ -112,5 +126,5 @@
 <footer class="wrap"><span>Линии жизни <b>·</b> Модель 17K</span><span>Сценарии условны и не предсказывают судьбу человека.</span><button data-info="how">Как это работает</button><button data-info="about">О модели</button></footer>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="dialogBar"><h2 id="modalTitle"></h2><button class="iconBtn" id="close" aria-label="Закрыть"><i data-i="X"></i></button></div><div id="content"></div></dialog>
 <dialog id="loading" aria-labelledby="calcTitle"><div class="loader"><i data-i="Route"></i><h2 id="calcTitle">Считаем траектории</h2><progress id="progress"></progress><p id="progressText" role="status"></p><button class="light" id="cancel">Отменить расчёт</button></div></dialog>
-<script src="model.js"></script><script src="icons.js"></script><script src="app.js"></script><script src="story.js"></script>
+<script src="model.js?v=finance1"></script><script src="icons.js"></script><script src="app.js?v=finance1"></script><script src="story.js"></script>
 </body></html>
