@@ -1,0 +1,414 @@
+:root{--scenes:url(assets/stories.png)}
+#story{--pad:clamp(25px,3.2vw,52px);padding:clamp(8px,2.4vh,36px) 0 42px;max-width:1290px}
+.movieHead,.insetHeading,.movieControls,.transport,.sceneTime,#budget,.detailRow,.phoneChoice{display:flex;align-items:center}
+.movieHead{justify-content:space-between;margin:0 2px clamp(18px,2.6vh,36px)}
+#storyName{font-size:clamp(26px,2.65vw,40px);font-weight:550;letter-spacing:-.043em}
+#storyName:focus,#resultTitle:focus{outline:none}
+#skipStory{color:var(--blue);font-size:15px;min-height:40px}
+#skipStory:hover,#watchMobile:hover{color:white}
+.movieGrid{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(312px,1fr);gap:18px}
+#scene,.inset{overflow:hidden;position:relative;isolation:isolate;border-radius:28px}
+#scene{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(512px,66svh,700px);background:#101116;padding:clamp(175px,25svh,320px) var(--pad) 0}
+#art,#art:after,.photo,.routeArt{position:absolute;inset:0;pointer-events:none}
+#art{z-index:-1;background:radial-gradient(ellipse at 50% 25%,#172a43,#0e121a 70%)}
+#art:after{content:"";background:linear-gradient(180deg,transparent 11%,#0d0e1229 29%,#0e1016ce 57%,#101116 78%)}
+.photo{bottom:auto;aspect-ratio:16/9;background-image:var(--scenes);background-size:304% 304%;mask-image:linear-gradient(black 56%,transparent 100%)}
+.routeArt{background:#0d1523;display:grid;justify-items:center;align-items:start}
+.routeArt svg{height:47%;width:92%;margin-top:1%}
+#art:has(.routeArt):after{background:linear-gradient(transparent 40%,#101116 64%)}
+#art>:last-child{animation:appear 1.1s ease-out both}
+#art>:not(:last-child){animation:depart .85s both}
+.sceneTime{font-weight:550;font-size:15px;gap:12px;letter-spacing:-.1px;line-height:1.25;color:#a6ceff;text-shadow:0 1px 14px #0008;animation:surface .6s both}
+.sceneTime i{width:3px;height:3px;background:currentColor;border-radius:50%;flex:none}
+#narration h2{color:#fafafd;margin:14px 0 12px;font-size:clamp(36px,3.78vw,64px);line-height:1.05;letter-spacing:-.043em;font-weight:595;animation:surface .85s .14s both}
+#narration p{color:#d2d3db;font-size:clamp(17px,1.38vw,22px);line-height:1.45;letter-spacing:-.25px;max-width:55ch;text-wrap:pretty;animation:surface .85s .4s both}
+#budget{gap:clamp(20px,4.2vw,76px);margin-top:clamp(21px,3.7vh,46px);padding:clamp(19px,3.5vh,36px) 0;border-top:1px solid #ffffff24}
+#budget>div{display:grid;gap:3px;white-space:nowrap;animation:appear 1.1s both}
+#budget span{font-size:13px;color:#acaeb9}
+#budget strong{font-weight:500;letter-spacing:-.7px;font-size:clamp(17px,1.8vw,27px);line-height:1.25;font-variant-numeric:tabular-nums}
+#budget svg{margin-left:auto;max-width:150px;min-width:50px;width:25%;fill:#afd5ff}
+#budget polyline,.fly{stroke-dasharray:1;animation:pencil 1.8s .25s ease both}
+#budget polyline{fill:none;stroke:#80baff;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#budget circle,.location{animation:appear 1s .75s both}
+.movieSide{display:grid;grid-template-rows:minmax(252px,1.19fr) minmax(190px,1fr);gap:18px}
+.inset{flex-direction:column;justify-content:flex-start;background:#15161b;gap:4px;padding:22px;white-space:normal;text-align:left;width:100%;border:1px solid #ffffff09}
+.inset:hover{border-color:#ffffff30}
+.inset:hover .insetHeading>.icon{color:white}
+.insetHeading{justify-content:space-between;font-size:17px;font-weight:550;letter-spacing:-.28px;line-height:1.17;width:100%;gap:8px;z-index:1}
+.insetHeading>.icon{width:16px;height:16px;color:#a5a9b5;flex:none}
+#tree{width:100%;flex:1;display:grid}
+.branches{display:block;width:100%;height:100%;position:relative;--chip:#15161b;--diameter:37px}
+.branches svg:not(.icon){position:absolute;inset:0;height:100%;width:100%}
+.branches path:not(.icon path){stroke:#546884;stroke-width:1.4;vector-effect:non-scaling-stroke;fill:none}
+.branches .pair:not(.icon path){stroke:#8293af}
+.relative{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;line-height:1.25;padding:3px 4px;gap:2px;background:var(--chip);border-radius:8px}
+.relative strong,.relative small{background:var(--chip)}
+.relative strong{font-size:13px;font-weight:550;letter-spacing:-.15px;margin-top:3px}
+.relative small{font-size:12px;color:#adafbb}
+.arrive>*{animation:surface .85s .4s both}
+.arrive small{color:#b4d7ff}
+.avatar{display:inline-grid;flex:none;place-items:center;width:var(--diameter,38px);height:var(--diameter,38px);border-radius:50%;box-shadow:inset 0 1px 0 #ffffff35;background:linear-gradient(140deg,#40434e,#262630);color:#e2e4f0}
+.avatar .icon{width:52%;height:52%}
+.avatar.self{background:linear-gradient(135deg,#83c5ff,#3862d6 95%);color:#fff}
+.avatar.young{background:linear-gradient(135deg,#deb786,#865445);color:#fff2db}
+.oneRow{--diameter:54px}
+.oneRow .relative strong{font-size:15px;margin-top:6px}
+.tight{--diameter:31px}
+.tight .relative strong,.tight .relative small{font-size:11px}
+#journey{background:radial-gradient(ellipse at 45% 74%,#131e30 0%,#11151d 74%);padding-bottom:10px}
+#place{display:flex;gap:7px;align-items:center}
+#place .icon{width:16px;height:16px;flex:none;color:var(--blue)}
+#smallMap{width:100%;flex:1;position:relative}
+#smallMap svg{position:absolute;inset:0;width:100%;height:100%}
+.countryArt{display:block;overflow:hidden}
+.location{filter:drop-shadow(0 0 14px #47a8ff)}
+.movieFoot{margin-top:15px}
+#chapters{display:flex;gap:6px}
+#chapters button{flex:1;height:30px;position:relative;overflow:hidden}
+#chapters button:before,#chapters button span{content:"";position:absolute;inset:13px 0;background:#36363b;border-radius:16px}
+#chapters button:hover:before{background:#686970}
+#chapters button span{background:#8ac2ff;transform-origin:left}
+#chapters button[aria-current=step] span{background:white}
+.movieControls{justify-content:space-between;margin-top:6px}
+#chapterCount{color:#b2b3be;font-size:14px;font-variant-numeric:tabular-nums}
+.transport{gap:13px;position:absolute;left:50%;transform:translateX(-50%)}
+.transport button{height:44px;width:44px;border-radius:50%}
+.transport button:enabled:hover,#pace:hover{background:#ffffff18}
+.transport .icon{width:23px;height:23px}
+#playScene{background:var(--ink);color:#141519;width:50px;height:50px}
+#playScene svg{width:22px;height:22px;fill:currentColor}
+#playScene .icon{width:20px;margin-left:3px}
+#playScene:enabled:hover{background:white;transform:scale(1.05)}
+#pace{border-radius:24px;width:62px;height:39px;font-size:14px;color:#e0e0e6;background:#1a1b20;font-variant-numeric:tabular-nums}
+.treeLarge{overflow:auto;max-height:46vh;margin:16px 0;border-radius:16px;background:#15161b;padding:12px}
+.treeLarge .branches{height:calc(var(--rows)*124px);min-width:calc(var(--columns)*146px)}
+.detailRow{border-top:1px solid var(--line);gap:15px;padding:14px 0}
+.detailRow>.icon{color:var(--blue);flex:none}
+.detailRow b,.detailRow small{display:block}
+.detailRow b{font-weight:550;color:#f6f7fe}
+.detailRow small{font-size:13px;color:#b1b2bd}
+.mapLarge{padding:18px;margin:18px 0;background:#101620;border-radius:18px}
+.mapSource{margin-top:22px;font-size:12px;color:#aaaab6}
+#watchPath,#watchMobile{font-weight:500;font-size:14px;color:#98c4ff}
+#watchPath{background:#27314a;border-radius:20px;width:100%;height:40px;margin-top:17px}
+#watchPath:hover{background:#304061;color:white}
+#watchPath .icon,#watchMobile .icon{fill:currentColor;width:14px;height:14px}
+.storyTabs{margin-top:15px}
+.phoneChoice{display:none}
+#result:not([hidden]) .resultsGrid{animation:surface .65s both}
+#result:not([hidden]) .plot{animation:unfold 1.15s ease-out}
+@keyframes unfold{from{clip-path:inset(0 99% 0 0)}to{clip-path:inset(0)}}
+@keyframes surface{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes depart{from{opacity:1}to{opacity:0}}
+@keyframes pencil{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+@media(max-width:1100px){
+ .movieGrid,.movieSide{gap:12px}
+ .inset{padding:18px 14px}
+ .movieGrid{grid-template-columns:minmax(0,1.7fr) minmax(295px,1fr)}
+ #budget{gap:24px}
+ #budget strong{font-size:19px}
+ #narration h2{font-size:39px}
+}
+@media(max-width:899px){
+ .phoneChoice{display:flex;justify-content:space-between;margin:20px 0 0}
+ .phoneChoice .pill{font-size:14px;padding:7px 12px}
+ #watchMobile{padding:6px}
+ #story{padding:7px 0 30px}
+ .movieGrid{grid-template-columns:minmax(0,1fr)}
+ .movieSide{grid-template-rows:auto;grid-template-columns:1.2fr 1fr}
+ .inset{height:clamp(214px,25svh,274px);padding:16px}
+ .insetHeading{font-size:15px}
+ #scene{min-height:clamp(400px,48svh,550px);padding-top:clamp(124px,20svh,210px)}
+ #art:after{background:linear-gradient(transparent 8%,#0d0e1244 24%,#0e1016df 52%,#101116 85%)}
+ #narration p{font-size:17px}
+ #budget{margin-top:19px;padding:18px 0;gap:8vw}
+ .branches:not(.oneRow){--diameter:30px}
+ .branches:not(.oneRow) .relative strong{margin-top:1px}
+ #story .movieFoot{margin-top:6px}
+ .movieHead{margin-bottom:13px}
+}
+@media(max-width:600px){
+ #story{width:calc(100% - 20px);--pad:20px;padding-top:0}
+ .movieHead{margin:0 10px 10px}
+ #storyName{font-size:23px}
+ #skipStory{font-size:13px;gap:5px}
+ #skipStory .icon{width:16px}
+ .movieGrid,.movieSide{gap:9px}
+ #scene,.inset{border-radius:20px}
+ #scene{min-height:clamp(360px,46svh,482px);padding-top:clamp(118px,17svh,160px)}
+ #art:after{background:linear-gradient(transparent 2%,#0e10162b 19%,#101116f0 51%,#101116 80%)}
+ .routeArt svg{height:35%}
+ #art:has(.routeArt):after{background:linear-gradient(transparent 33%,#101116 49%)}
+ .sceneTime{font-size:13px;gap:8px}
+ #narration h2{font-size:clamp(27px,7vw,36px);margin:10px 0;letter-spacing:-.03em}
+ #narration p{font-size:15px;line-height:1.4}
+ #budget{margin-top:17px;padding:15px 0;gap:20px}
+ #budget span{font-size:11px}
+ #budget strong{font-size:16px;letter-spacing:-.3px}
+ #budget svg{min-width:0}
+ .movieSide{grid-template-columns:1.53fr 1fr}
+ .inset{height:clamp(192px,24.5svh,225px);padding:13px 10px;gap:5px}
+ .insetHeading{font-size:13px;letter-spacing:-.16px;gap:4px}
+ .insetHeading>.icon{width:13px;height:13px}
+ #place{display:inline;overflow-wrap:anywhere}
+ #place>.icon{display:none}
+ #smallMap svg{width:118%;left:-9%}
+ #journey{justify-content:space-between;overflow:hidden;padding-bottom:14px}
+ #tree .branches{--diameter:27px}
+ #tree .relative{padding:1px;gap:1px;max-width:49%;text-align:center;line-height:1.14;white-space:normal}
+ #tree .relative strong,#tree .relative small{font-size:10px;letter-spacing:-.2px}
+ #tree .relative small{max-width:79px}
+ #tree .oneRow{--diameter:36px}
+ #tree .oneRow .relative strong{font-size:11px}
+ #tree .tight{--diameter:24px}
+ #tree .tight .relative{max-width:33.3%}
+ #tree .tight .relative strong,#tree .tight .relative small{font-size:9px}
+ .movieFoot{margin:0 8px}
+ #chapterCount{font-size:12px}
+ .transport{gap:0}
+ #playScene{width:44px;height:44px}
+ #pace{height:36px;width:50px}
+ #chapters{gap:4px}
+ .movieControls{margin-top:3px}
+ #watchMobile{font-size:13px;gap:5px}
+ .phoneChoice .pill{font-size:13px}
+}
+@media(max-width:365px){
+ #storyName{font-size:20px}
+ #skipStory{font-size:12px}
+ #story{--pad:16px}
+ .insetHeading{font-size:12px}
+ .inset{padding:12px 7px}
+ #chapterCount{width:65px;line-height:1.1}
+}
+@media(max-height:760px) and (min-width:900px){
+ #story{padding-top:0}
+ .movieHead{margin-bottom:14px}
+ #scene{min-height:465px;padding-top:145px}
+ .movieSide{grid-template-rows:minmax(245px,1.24fr) minmax(180px,1fr)}
+ #budget{padding:16px 0;margin-top:18px}
+ #narration h2{font-size:40px}
+ #narration p{font-size:17px}
+ .movieFoot{margin-top:5px}
+}
+
+
+.inspect{display:flex;gap:20px;margin-top:10px}
+.inspect button{font-size:13px;font-weight:500;min-height:30px;color:var(--blue)}
+.inspect .icon{width:15px;height:15px}
+.inspect button:hover{color:white}
+#art .routeArt svg{mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 92%,transparent);mask-composite:intersect}
+#budget>div:last-child{margin-left:auto}
+@media(max-width:600px){
+ #budget{gap:14px}
+ #budget div:last-child{min-width:0}
+ #budget div:last-child strong{white-space:normal}
+ #budget:has(>div:last-child) strong{font-size:clamp(12px,3.8vw,16px)}
+}
+@media(max-width:365px){
+ #budget>div:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #art>:not(:last-child){visibility:hidden}
+}
+
+/* Family collections, expandable scenes and a living tree */
+:root{--moments:url(assets/moments.png);--warm:#ffca90}
+.movieHead{gap:24px}
+#storyName{margin-right:auto}
+.familyLauncher{font-size:14px;color:#d5e6ff;padding:9px 14px;min-height:40px;border-radius:22px;border:1px solid #93bcf343;background:#77adff10;font-weight:500}
+.familyLauncher:hover{color:#fff;background:#77adff25;border-color:#77adff88}
+.familyLauncher b{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.familyLauncher .icon{width:16px;height:16px}
+#familyResults{margin-top:19px}
+#sceneTag{position:absolute;top:24px;left:var(--pad);pointer-events:none}
+#sceneTag span{display:inline-flex;align-items:center;font-size:13px;font-weight:500;padding:7px 12px;border-radius:25px;gap:7px;background:#0d0f18a8;color:#fff;backdrop-filter:blur(16px);animation:surface .6s .07s both}
+#sceneTag .icon{width:15px;height:15px}
+#treeNumber{font-size:13px;letter-spacing:0;font-weight:500;color:var(--warm);margin-left:4px}
+#chapterMenu{padding:10px 0;color:#afb4c2}
+#chapterMenu:hover,#chapterMenu:hover span{color:white}
+#chapterMenu .icon{width:17px}
+#chapters button:hover:before{background:#9299a6}
+@keyframes glow{0%{box-shadow:0 0 0 1px #ffcd9880,0 0 0 #ffcd98}45%{box-shadow:0 0 0 9px #ffcd9830,0 0 19px #ffcd9866}100%{box-shadow:0 0 0 2px #ffc987,0 0 16px #ffcd9844}}
+@keyframes drawBranch{from{opacity:0;clip-path:inset(0 0 100% 0)}20%{opacity:1}to{opacity:1;clip-path:inset(0)}}
+@keyframes bloom{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.09)}to{opacity:1;transform:scale(1)}}
+#tree .sprout:not(.icon path){stroke:var(--warm);stroke-width:2;animation:drawBranch 1.05s .2s ease both}
+#tree .newMember .avatar{animation:bloom .75s .84s both,glow 1.4s 1.23s both}
+#tree .newMember strong,#tree .newMember small{animation-delay:1.04s;color:#ffdda9}
+#tree .newMember{z-index:1}
+#tree .descendant .avatar,.detailRow .descendant .avatar{background:linear-gradient(145deg,#6bd3c7,#23627c)}
+.away .avatar{outline:1.5px dashed #ced6e7;outline-offset:2px}
+#tree .manyCols .relative{padding:2px;white-space:normal;text-align:center;max-width:calc(99% / var(--columns))}
+#tree .manyCols .relative strong span{display:block;font-size:10px;font-weight:400;color:#ccc;margin-top:1px}
+#tree .manyCols .relative small{font-size:10px}
+#tree .packed .relative small{display:none}
+#tree .packed .relative strong{font-size:10px}
+#tree .packed .avatar{width:22px;height:22px}
+#tree .manyRows .relative{gap:1px;padding:2px 3px}
+#tree .manyRows .relative strong{margin-top:1px}
+#tree .manyRows{--diameter:32px}
+@media(min-width:900px){
+ .movieSide{transition:grid-template-rows .75s cubic-bezier(.25,.68,.26,1);grid-template-rows:minmax(0,1.19fr) minmax(0,1fr)}
+ .familyFocus .movieSide{grid-template-rows:minmax(0,1.85fr) minmax(0,1fr)}
+ .familyFocus.extendedTree .movieSide{grid-template-rows:minmax(0,2.52fr) minmax(0,1fr)}
+ .familyFocus #kin{border-color:#ffc58138}
+ .familyFocus #journey{padding-top:14px}
+ .familyFocus #journey .insetHeading{font-size:15px}
+ .familyFocus #tree .branches:not(.manyCols,.manyRows){--diameter:45px}
+ .resultsHero .wrap{position:relative}
+ #familyResults{position:absolute;right:0;bottom:2px}
+}
+#chapterList button,.kinChoice{display:flex;align-items:center;text-align:left;width:100%;gap:15px;border-bottom:1px solid var(--line);white-space:normal}
+#chapterList button{padding:13px 10px;border-radius:12px}
+#chapterList button:hover,.kinChoice:hover{background:#ffffff08}
+#chapterList button[aria-current=step]{background:#26334a}
+#chapterList b,.kinChoice b{display:block;font-size:16px;letter-spacing:-.3px;font-weight:550;color:white}
+#chapterList .icon{flex:none;margin-left:auto;width:17px}
+.still{display:block;width:90px;aspect-ratio:16/10;flex:none;border-radius:10px;background-size:304% 304%}
+#chapterList small,.kinChoice small{font-size:13px;color:#abaab7}
+.kinTabs{display:flex;align-items:center;border-radius:16px;background:#111216;margin:20px 0 8px;padding:4px;gap:2px}
+.kinTabs button{flex:1;min-height:40px;line-height:1.2;font-size:14px;font-weight:500;gap:5px;border-radius:12px}
+.kinTabs b{color:#91939e;font-size:12px}
+.kinTabs button[aria-pressed=true]{color:white;background:#2c2e36}
+.kinTabs button[aria-pressed=true] b{color:var(--warm)}
+#kinChoices{max-height:min(390px,42svh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#43434a transparent}
+.kinChoice{gap:6px;justify-content:space-between}
+.kinChoice button:first-child{padding:12px 4px;flex:1;justify-content:flex-start;gap:14px;text-align:left;white-space:normal}
+.kinChoice button:first-child small{display:block;margin-top:2px}
+.kinChoice em{font-size:13px;color:var(--warm);font-style:normal;font-weight:500;margin-left:12px}
+.kinChoice button:last-child{display:grid;justify-items:end;gap:2px;font-size:13px;color:#a6cdff;padding:14px 6px}
+.kinChoice button:last-child:hover{color:white}
+.kinChoice button:last-child small{display:flex;align-items:center;gap:3px}
+.kinChoice button:last-child .icon{width:13px;height:13px}
+.kinEmpty{padding:22px 4px}
+.startIcon{width:33px;height:33px;flex:none;display:grid;place-items:center;background:#31333d;color:white;border-radius:50%}
+.startIcon .icon{width:14px;fill:currentColor}
+.kinChoice button:hover .startIcon{background:#fff;color:#16161a}
+.generationLink{display:flex;align-items:center;color:#a1c9ff;gap:8px;font-size:14px;text-decoration:none;padding-top:20px}
+.generationLink:hover{color:#d4e6ff}
+.generationLink .icon{width:16px}
+@media(max-width:899px){
+ .movieHead{gap:15px}
+ #storyName{font-size:23px}
+ #sceneTag{top:15px}
+ .familyLauncher{font-size:13px;padding:7px 10px}
+ .extendedTree .movieSide{grid-template-columns:1.65fr 1fr}
+ .extendedTree .inset{height:262px}
+ #tree .manyRows{--diameter:25px}
+ #tree .manyRows .relative strong{font-size:11px}
+ #tree .manyRows .relative small{font-size:10px}
+}
+@media(max-width:600px){
+ .movieHead{gap:5px}
+ #storyName{font-size:17px;white-space:nowrap;letter-spacing:-.4px}
+ #familyStories{padding:5px 7px;min-height:32px;font-size:11px;gap:4px}
+ #familyStories b{font-size:11px}
+ #familyStories .icon{width:12px;height:12px}
+ #familyStories .icon:first-child{display:none}
+ #skipStory{font-size:11px;gap:2px}
+ #skipStory .icon{width:12px}
+ #sceneTag span{font-size:11px;padding:5px 9px}
+ #chapterMenu{gap:5px}
+ #chapterMenu .icon{width:14px}
+ #chapters{gap:3px}
+ #treeNumber{font-size:10px;margin-left:1px}
+ #tree .manyRows .relative{gap:0;line-height:1.12}
+ #tree .manyCols .relative{max-width:calc(100% / var(--columns))}
+ #tree .manyCols .relative strong,#tree .manyCols .relative strong span,#tree .manyCols .relative small{font-size:9px}
+ .extendedTree .inset{height:235px}
+ .extendedTree #place{font-size:11px}
+ #story #tree .manyRows .relative{gap:1px}
+ #story #tree .manyRows .relative strong span{display:block}
+ #story #tree .manyRows .relative strong{margin-top:0}
+ #story #tree .manyRows .relative small{font-size:9px}
+ #story #tree .manyRows .relative{max-width:48%}
+ #story #tree .manyRows.manyCols .relative{max-width:calc(100% / var(--columns))}
+ .extendedTree #tree .avatar{width:22px;height:22px}
+ .extendedTree #tree .relative strong{font-size:10px}
+ #chapterList button{gap:10px;padding:10px 5px}
+ .still{width:66px}
+ #chapterList b,.kinChoice b{font-size:14px}
+ #chapterList small,.kinChoice small,.kinChoice em,.kinChoice button:last-child{font-size:12px}
+ .kinTabs button{font-size:12px;flex-direction:column;gap:2px}
+ .kinChoice button:first-child{gap:7px}
+ .startIcon{width:25px;height:25px}
+ .startIcon .icon{width:12px}
+ .kinChoice em{margin-left:6px}
+ .generationLink{font-size:12px}
+}
+@media(max-width:370px){
+ #storyName{font-size:15px}
+ #familyStories .icon:last-child,#skipStory .icon{display:none}
+ #story .movieHead{margin-inline:3px}
+}
+
+/* One palette shared by the topics, the chapter strip and the current snapshot. */
+:root{--life:url(assets/life.png)}
+#chapters button:before{background:color-mix(in srgb,var(--tone) 34%,#141419)}
+#chapters button span{background:var(--tone)}
+#chapters button[aria-current=step] span{background:white}
+#chapters button[aria-current=step]:before{box-shadow:0 0 12px color-mix(in srgb,var(--tone) 45%,transparent)}
+#story #sceneTag .icon,.sceneTime{color:var(--accent)}
+.sideActions{display:flex;align-items:center;gap:20px}
+.sideActions button:not(#pace){height:40px;font-size:14px;color:#c5c6cf}
+.sideActions button:not(#pace):hover{color:white}
+.sideActions .icon{width:17px}
+#bio{background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--accent) 10%,#15161b),#15161b 78%)}
+.bioList{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));align-content:space-evenly;flex:1;min-height:0;width:100%;margin-top:7px}
+.bioRow{display:flex;gap:15px;align-items:center;line-height:1.22;animation:surface .6s var(--delay) both}
+.bioRow:not(:last-child){border-bottom:1px solid #ffffff0f}
+.bioRow small,.bioRow strong{display:block}
+.bioRow small{font-size:12px;color:#b1b5c1;margin-bottom:3px}
+.bioRow strong{font-size:clamp(15px,1.3vw,20px);color:var(--ink);font-weight:550;letter-spacing:-.3px}
+.bioSymbol{background:color-mix(in srgb,var(--accent) 11%,#141519);color:var(--accent);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;flex:none}
+.bioDetail{margin:21px 0}
+#content .bioDetail h3{display:flex;align-items:center;gap:9px;color:var(--accent)}
+.bioDetail details{border-radius:12px;background:#ffffff06;padding:9px 12px;margin:6px 0 16px}
+.bioDetail summary{font-size:14px;cursor:pointer;color:var(--accent)}
+.bioFact{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px;gap:15px}
+.bioFact b{color:#f4f4f7;font-weight:500;text-align:right}
+.bioFact span{color:#bbbcc9}
+.bioDetail details .bioFact{border-top:1px solid var(--line);margin-top:7px}
+.topicTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.topicTiles button{background:#ffffff06;border-radius:15px;padding:13px 3px;flex-direction:column;gap:6px;font-size:14px;font-weight:500;border:1px solid transparent;color:#cbcbd5}
+.topicTiles button:hover{background:#ffffff0b}
+.topicTiles .icon{color:var(--accent);width:22px;height:22px}
+.topicTiles button[aria-pressed=true]{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:white}
+#topicFilters{margin:18px 0 2px}
+#studyDemo{padding:0 4px 13px;color:#c4b8ff}
+#topicFilters .box{height:44px}
+#topicCount{font-size:13px;color:#b8bbc5;padding:13px 4px 8px;border-bottom:1px solid var(--line)}
+#topicList{max-height:min(350px,38svh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#43434a transparent}
+#topicList em,#topicList .kinChoice button:last-child{color:var(--accent)}
+#topicList .startIcon{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+#topicList button:hover .startIcon{background:var(--accent);color:#17171b}
+@media(max-width:1000px),(max-height:760px){
+ .bioSymbol{width:34px;height:34px}
+ .bioRow strong{font-size:15px}
+ .bioRow{gap:11px}
+}
+@media(max-width:650px){
+ .sideActions{gap:9px}
+ .sideActions button:not(#pace){width:34px}
+ .sideActions button span{display:none}
+ .bioSymbol{width:26px;height:26px}
+ .bioSymbol .icon{width:15px;height:15px}
+ .bioRow{gap:8px;line-height:1.1}
+ .bioRow strong{font-size:12px;letter-spacing:-.2px;overflow-wrap:anywhere}
+ .bioRow small{font-size:10px}
+ .bioList{margin-top:1px}
+ #chapterMenu .icon{display:none}
+ .topicTiles button{font-size:12px;line-height:1.2;padding:10px 4px;white-space:normal}
+ .topicTiles .icon{width:19px;height:19px}
+ #topicCount{font-size:12px}
+ #topicList{max-height:35svh}
+ .bioFact{font-size:13px}
+}
+@media(max-width:370px){
+ .bioSymbol{display:none}
+ .sideActions{gap:2px}
+ .sideActions button:not(#pace){width:28px}
+}
+
